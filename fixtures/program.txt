@@ -1,0 +1,5 @@
+type Vec[4] exact_i16
+rule unpack: scale2(add(a,b)) => add(scale2(a),scale2(b)) if inside_exact
+rule pack: add(scale2(a),scale2(b)) => fuse2(a,b) if one_use(a,b)
+rule simplify: add(a,zero) => a
+rule lower_fuse: fuse2(a,b) => scale2(add(a,b)) if portable

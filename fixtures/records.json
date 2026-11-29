@@ -1,0 +1,175 @@
+{
+  "nodes": [
+    {
+      "id": "x",
+      "op": "input",
+      "range": [
+        -10,
+        10
+      ]
+    },
+    {
+      "id": "z",
+      "op": "zero"
+    },
+    {
+      "id": "n",
+      "op": "add",
+      "args": [
+        "x",
+        "z"
+      ]
+    },
+    {
+      "id": "s",
+      "op": "scale2",
+      "args": [
+        "n"
+      ]
+    },
+    {
+      "id": "t",
+      "op": "identity",
+      "args": [
+        "n"
+      ]
+    }
+  ],
+  "roots": [
+    "s",
+    "t"
+  ],
+  "targets": {
+    "tiny": {
+      "ops": [
+        "input",
+        "zero",
+        "add",
+        "scale2",
+        "identity"
+      ],
+      "costs": {
+        "add": 2,
+        "scale2": 1
+      }
+    },
+    "fast": {
+      "ops": [
+        "input",
+        "zero",
+        "add",
+        "scale2",
+        "identity",
+        "fuse2"
+      ],
+      "costs": {
+        "add": 2,
+        "scale2": 1,
+        "fuse2": 1
+      }
+    }
+  },
+  "editions": [
+    {
+      "id": 1,
+      "rules": [
+        "unpack",
+        "pack",
+        "simplify",
+        "lower_fuse"
+      ]
+    },
+    {
+      "id": 2,
+      "rules": [
+        "simplify",
+        "lower_fuse"
+      ]
+    }
+  ],
+  "received": [
+    {
+      "id": "A",
+      "edition": 1,
+      "target": "fast",
+      "rootOps": [
+        "fuse2",
+        "identity"
+      ],
+      "steps": [
+        "unpack",
+        "pack"
+      ],
+      "graph": {
+        "roots": [
+          "s",
+          "t"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "op": "fuse2",
+            "args": [
+              "x",
+              "z"
+            ]
+          },
+          {
+            "id": "t",
+            "op": "identity",
+            "args": [
+              "n"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "edition": 1,
+      "target": "tiny",
+      "rootOps": [
+        "scale2",
+        "identity"
+      ],
+      "steps": [
+        "simplify"
+      ],
+      "graph": {
+        "roots": [
+          "s",
+          "t"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "op": "scale2",
+            "args": [
+              "x"
+            ]
+          },
+          {
+            "id": "t",
+            "op": "identity",
+            "args": [
+              "x"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "range-outside",
+      "range": [
+        20000,
+        25000
+      ]
+    },
+    {
+      "id": "portable-cycle",
+      "target": "tiny"
+    }
+  ]
+}
